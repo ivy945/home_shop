@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заказы - HomeShop{% endblock %}
+
+{% block content %}
+
+<h1>📦 Мои заказы</h1>
+
+{% if orders %}
+{% for order in orders %}
+<div class="card mb-4" style="border-radius: 20px; overflow: hidden;">
+    <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+        <div>
+            <strong class="text-white">Заказ #{{ order.id }}</strong>
+            <span class="text-white-50 ms-3">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+        </div>
+        <div>
+            <span class="badge fs-6 
+                {% if order.status == 'pending' %}bg-warning text-dark
+                {% elif order.status == 'processing' %}bg-info text-dark
+                {% elif order.status == 'shipped' %}bg-primary
+                {% elif order.status == 'delivered' %}bg-success
+                {% else %}bg-secondary{% endif %}">
+                {% if order.status == 'pending' %}⏳ Ожидает
+                {% elif order.status == 'processing' %}🔄 В обработке
+                {% elif order.status == 'shipped' %}🚚 Отправлен
+                {% elif order.status == 'delivered' %}✅ Доставлен
+                {% elif order.status == 'cancelled' %}❌ Отменен
+                {% endif %}
+            </span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead style="background: #f8f9ff;">
+                    <tr>
+                        <th class="ps-4">Товар</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th class="pe-4">Сумма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 12px;" class="me-3">
+                                <span class="fw-semibold">{{ item.product.name }}</span>
+                            </div>
+                        </td>
+                        <td style="color: #667eea; font-weight: 600;">{{ "%.0f"|format(item.price) }} ₽</td>
+                        <td>×{{ item.quantity }}</td>
+                        <td class="pe-4 fw-bold">{{ "%.0f"|format(item.price * item.quantity) }} ₽</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot style="background: #f8f9ff;">
+                    <tr>
+                        <td colspan="3" class="text-end ps-4 fw-bold">Итого:</td>
+                        <td class="pe-4">
+                            <span style="font-size: 1.3rem; font-weight: 800; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                                {{ "%.0f"|format(order.total_amount) }} ₽
+                            </span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="text-center py-5">
+    <div style="font-size: 5rem;">📦</div>
+    <h3 style="color: #999;">У вас пока нет заказов</h3>
+    <p class="text-muted mb-4">Перейдите в каталог, чтобы сделать первый заказ</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg px-5">🏠 В каталог</a>
+</div>
+{% endif %}
+
+{% endblock %}

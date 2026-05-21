@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина - HomeShop{% endblock %}
+
+{% block content %}
+
+<h1>🛒 Корзина</h1>
+
+{% if cart_items %}
+
+<div class="row">
+    {% for item in cart_items %}
+    <div class="col-12 mb-3">
+        <div class="card" style="border-radius: 20px; transition: all 0.3s ease;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <img src="{{ item.product.image_url }}" class="img-fluid rounded" style="border-radius: 16px; height: 100px; object-fit: cover; width: 100%;">
+                    </div>
+                    <div class="col-md-3">
+                        <h5 class="fw-bold mb-1">{{ item.product.name }}</h5>
+                        <p class="text-muted small mb-0">{{ item.product.description[:60] }}...</p>
+                    </div>
+                    <div class="col-md-2">
+                        <span class="fw-bold" style="font-size: 1.2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                            {{ '%.0f'|format(item.product.price) }} ₽
+                        </span>
+                    </div>
+                    <div class="col-md-3">
+                        <form action="{{ url_for('update_cart', item_id=item.id) }}" method="POST" class="d-flex gap-2 align-items-center justify-content-center">
+                            <button type="submit" name="action" value="decrease" class="btn btn-outline-secondary" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; font-size: 1.2rem;">−</button>
+                            <span class="fw-bold fs-5 mx-3">{{ item.quantity }}</span>
+                            <button type="submit" name="action" value="increase" class="btn btn-outline-primary" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; font-size: 1.2rem;">+</button>
+                        </form>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <a href="{{ url_for('remove_from_cart', item_id=item.id) }}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Удалить товар?')" style="border-radius: 12px;">
+                            ✕ Удалить
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mt-4" style="border-radius: 20px; background: linear-gradient(135deg, #f8f9ff 0%, #e8e8ff 100%); border: none;">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary px-4">← Продолжить покупки</a>
+            <div class="text-end">
+                <span class="text-muted me-3">Итого:</span>
+                <span style="font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                    {{ '%.0f'|format(total) }} ₽
+                </span>
+            </div>
+            <a href="{{ url_for('checkout') }}" class="btn btn-success btn-lg px-5">📦 Оформить заказ</a>
+        </div>
+    </div>
+</div>
+
+{% else %}
+
+<div class="text-center py-5">
+    <div style="font-size: 5rem;">🛒</div>
+    <h3 style="color: #999;">Ваша корзина пуста</h3>
+    <p class="text-muted mb-4">Перейдите в каталог, чтобы выбрать товары</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg px-5">🏠 В каталог</a>
+</div>
+
+{% endif %}
+
+{% endblock %}

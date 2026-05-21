@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - HomeShop{% endblock %}
+
+{% block content %}
+
+<div class="text-center mb-4">
+    <h1>🏠 Товары для дома</h1>
+    <p class="text-muted" style="font-size: 1.1rem;">Найди идеальные вещи для своего уютного пространства</p>
+</div>
+
+<!-- Форма поиска и фильтров -->
+<form method="GET" action="{{ url_for('index') }}" class="row g-2 mb-4">
+    <div class="col-lg-4 col-md-6 mb-2">
+        <div class="input-group">
+            <span class="input-group-text">🔍</span>
+            <input type="text" class="form-control" name="q" placeholder="Поиск товаров..." value="{{ search_query }}">
+        </div>
+    </div>
+    <div class="col-lg-2 col-md-6 mb-2">
+        <select name="category" class="form-select">
+            <option value="">Все категории</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}" {% if selected_category == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-lg-2 col-md-6 mb-2">
+        <input type="number" class="form-control" name="min_price" placeholder="Цена от" value="{{ min_price }}" step="100">
+    </div>
+    <div class="col-lg-2 col-md-6 mb-2">
+        <input type="number" class="form-control" name="max_price" placeholder="Цена до" value="{{ max_price }}" step="100">
+    </div>
+    <div class="col-lg-1 col-md-4 mb-2">
+        <select name="sort" class="form-select" style="font-size: 0.85rem; padding: 10px 8px;">
+            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Имя</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Новые</option>
+        </select>
+    </div>
+    <div class="col-lg-1 col-md-8 mb-2">
+        <button type="submit" class="btn btn-primary w-100">🔍</button>
+    </div>
+</form>
+
+{% if search_query or selected_category or min_price or max_price %}
+<div class="alert alert-info mb-4">
+    {% if search_query %}🔍 Поиск: "{{ search_query }}"{% endif %}
+    {% if selected_category %} • Категория: 
+        {% for cat in categories %}
+            {% if cat.id|string == selected_category %}{{ cat.name }}{% endif %}
+        {% endfor %}
+    {% endif %}
+    {% if min_price or max_price %} • Цена: {% if min_price %}от {{ min_price }} ₽{% endif %} {% if max_price %}до {{ max_price }} ₽{% endif %}{% endif %}
+    <a href="{{ url_for('index') }}" class="float-end" style="color: #006064; font-weight: 600;">✕ Сбросить</a>
+</div>
+{% endif %}
+
+<div class="row">
+    {% for product in products %}
+    <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+        <div class="card product-card h-100">
+            <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}">
+            <div class="card-body d-flex flex-column p-3">
+                <h5 class="fw-bold mb-2">{{ product.name }}</h5>
+                <p class="text-muted small mb-3">{{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}</p>
+                <div class="mt-auto">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="h5 mb-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700;">
+                            {{ '%.0f'|format(product.price) }} ₽
+                        </span>
+                        {% if product.stock > 0 %}
+                        <span class="badge bg-success">{{ product.stock }} шт.</span>
+                        {% else %}
+                        <span class="badge bg-danger">Нет</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-primary">Подробнее</a>
+                        {% if session.get('user_id') and product.stock > 0 %}
+                        <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-success">🛒 В корзину</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not products %}
+<div class="text-center py-5">
+    <h3 style="color: #999;">😕 Товары не найдены</h3>
+    <p class="text-muted">Попробуйте изменить параметры поиска</p>
+</div>
+{% endif %}
+
+{% endblock %}

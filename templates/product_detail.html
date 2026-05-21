@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - HomeShop{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <img src="{{ product.image_url }}" class="img-fluid rounded" alt="{{ product.name }}" style="border-radius: 24px; width: 100%; object-fit: cover; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+    </div>
+    <div class="col-md-6">
+        <span class="badge mb-2" style="background: #f0f0ff; color: #667eea; font-size: 0.9rem;">{{ product.category.name }}</span>
+        <h1 class="fw-bold mb-2">{{ product.name }}</h1>
+        
+        <div class="mb-4">
+            <span style="font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                {{ "%.0f"|format(product.price) }} ₽
+            </span>
+        </div>
+        
+        <div class="mb-4">
+            {% if product.stock > 0 %}
+            <span class="badge bg-success fs-6">✅ В наличии: {{ product.stock }} шт.</span>
+            {% else %}
+            <span class="badge bg-danger fs-6">❌ Нет в наличии</span>
+            {% endif %}
+        </div>
+        
+        <div class="card mb-4" style="border-radius: 20px; background: #f8f9ff; border: none;">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">📝 Описание товара</h5>
+                <p class="card-text" style="line-height: 1.8;">{{ product.description }}</p>
+            </div>
+        </div>
+        
+        {% if session.get('user_id') and product.stock > 0 %}
+        <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-success btn-lg px-5 py-3 mb-3" style="font-size: 1.1rem;">
+            🛒 Добавить в корзину
+        </a>
+        {% elif not session.get('user_id') %}
+        <div class="alert alert-info" style="border-radius: 16px;">
+            🔐 <a href="{{ url_for('login') }}" style="color: #006064; font-weight: 600;">Войдите</a>, чтобы добавить товар в корзину
+        </div>
+        {% endif %}
+        
+        <br>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary mt-3 px-4">← Вернуться к покупкам</a>
+    </div>
+</div>
+{% endblock %}

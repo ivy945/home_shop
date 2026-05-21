@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Вход - HomeShop{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="text-center mb-4">
+            <h1>👋 С возвращением!</h1>
+            <p class="text-muted">Войди, чтобы продолжить покупки</p>
+        </div>
+        
+        <div class="card" style="border-radius: 24px;">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold">Имя пользователя</label>
+                        <div class="input-group">
+                            <span class="input-group-text">👤</span>
+                            <input type="text" class="form-control" id="username" name="username" required placeholder="Введите имя">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Пароль</label>
+                        <div class="input-group">
+                            <span class="input-group-text">🔒</span>
+                            <input type="password" class="form-control" id="password" name="password" required placeholder="Введите пароль">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-3 mb-3" style="font-size: 1.1rem;">🚀 Войти</button>
+                </form>
+                <div class="text-center mb-3">
+                    <p class="mb-0">Нет аккаунта? <a href="{{ url_for('register') }}" style="color: #667eea; font-weight: 600;">Зарегистрироваться</a></p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <small class="text-muted">Тестовый доступ:</small><br>
+                    <small style="color: #667eea; font-weight: 600;">admin / admin123</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

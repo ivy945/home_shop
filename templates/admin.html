@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель - HomeShop{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>⚙️ Админ-панель</h1>
+        <p class="text-muted">Управление товарами, заказами и пользователями</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="#products" class="list-group-item list-group-item-action active" data-bs-toggle="tab" style="border-radius: 20px 20px 0 0;">
+                        📦 Товары
+                    </a>
+                    <a href="#addProduct" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                        ➕ Добавить товар
+                    </a>
+                    <a href="#orders" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                        📋 Заказы
+                    </a>
+                    <a href="#users" class="list-group-item list-group-item-action" data-bs-toggle="tab" style="border-radius: 0 0 20px 20px;">
+                        👥 Пользователи
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="tab-content">
+            
+            <!-- Список товаров -->
+            <div class="tab-pane fade show active" id="products">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px 20px 0 0;">
+                        <h5 class="mb-0 text-white">📦 Все товары ({{ products|length }})</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead style="background: #f8f9ff;">
+                                    <tr>
+                                        <th class="ps-4">ID</th>
+                                        <th>Изображение</th>
+                                        <th>Название</th>
+                                        <th>Категория</th>
+                                        <th>Цена</th>
+                                        <th>Склад</th>
+                                        <th class="pe-4">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in products %}
+                                    <tr style="transition: all 0.3s ease;">
+                                        <td class="ps-4 fw-bold">#{{ product.id }}</td>
+                                        <td>
+                                            <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 12px;">
+                                        </td>
+                                        <td class="fw-semibold">{{ product.name }}</td>
+                                        <td><span class="badge" style="background: #f0f0ff; color: #667eea;">{{ product.category.name }}</span></td>
+                                        <td class="fw-bold" style="color: #667eea;">{{ "%.0f"|format(product.price) }} ₽</td>
+                                        <td>
+                                            <span class="badge {% if product.stock > 10 %}bg-success{% elif product.stock > 0 %}bg-warning{% else %}bg-danger{% endif %}">
+                                                {{ product.stock }} шт.
+                                            </span>
+                                        </td>
+                                        <td class="pe-4">
+                                            <a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn-sm btn-outline-primary me-1">✏️</a>
+                                            <a href="{{ url_for('delete_product', product_id=product.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Удалить товар {{ product.name }}?')">🗑️</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Добавление товара -->
+            <div class="tab-pane fade" id="addProduct">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); border-radius: 20px 20px 0 0;">
+                        <h5 class="mb-0 text-dark fw-bold">➕ Добавить новый товар</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('add_product') }}">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Название товара</label>
+                                    <input type="text" class="form-control" name="name" required placeholder="Введите название">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label fw-semibold">Цена (₽)</label>
+                                    <input type="number" class="form-control" name="price" step="0.01" required placeholder="0.00">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label fw-semibold">Количество</label>
+                                    <input type="number" class="form-control" name="stock" required placeholder="0">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Категория</label>
+                                    <select class="form-select" name="category_id" required>
+                                        <option value="">Выберите категорию</option>
+                                        {% for category in categories %}
+                                        <option value="{{ category.id }}">{{ category.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">URL изображения</label>
+                                    <input type="text" class="form-control" name="image_url" placeholder="https://via.placeholder.com/300">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Описание товара</label>
+                                <textarea class="form-control" name="description" rows="4" required placeholder="Опишите товар"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg px-5">✅ Добавить товар</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Заказы -->
+            <div class="tab-pane fade" id="orders">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); border-radius: 20px 20px 0 0;">
+                        <h5 class="mb-0 text-dark fw-bold">📋 Все заказы ({{ orders|length }})</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if orders %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead style="background: #f8f9ff;">
+                                    <tr>
+                                        <th class="ps-4">ID заказа</th>
+                                        <th>Пользователь</th>
+                                        <th>Сумма</th>
+                                        <th>Статус</th>
+                                        <th>Дата</th>
+                                        <th class="pe-4">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td class="ps-4 fw-bold">#{{ order.id }}</td>
+                                        <td>👤 {{ order.user.username }}</td>
+                                        <td class="fw-bold" style="color: #667eea;">{{ "%.0f"|format(order.total_amount) }} ₽</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if order.status == 'pending' %}bg-warning text-dark
+                                                {% elif order.status == 'processing' %}bg-info text-dark
+                                                {% elif order.status == 'shipped' %}bg-primary
+                                                {% elif order.status == 'delivered' %}bg-success
+                                                {% else %}bg-secondary{% endif %}">
+                                                {% if order.status == 'pending' %}⏳ Ожидает
+                                                {% elif order.status == 'processing' %}🔄 В обработке
+                                                {% elif order.status == 'shipped' %}🚚 Отправлен
+                                                {% elif order.status == 'delivered' %}✅ Доставлен
+                                                {% elif order.status == 'cancelled' %}❌ Отменен
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                                        <td class="pe-4">
+                                            <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" style="display: inline;">
+                                                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 160px;">
+                                                    <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>⏳ Ожидает</option>
+                                                    <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>🔄 В обработке</option>
+                                                    <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>🚚 Отправлен</option>
+                                                    <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>✅ Доставлен</option>
+                                                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>❌ Отменен</option>
+                                                </select>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted mb-0">Заказов пока нет</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Пользователи -->
+            <div class="tab-pane fade" id="users">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); border-radius: 20px 20px 0 0;">
+                        <h5 class="mb-0 text-dark fw-bold">👥 Пользователи ({{ users|length }})</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead style="background: #f8f9ff;">
+                                    <tr>
+                                        <th class="ps-4">ID</th>
+                                        <th>Имя пользователя</th>
+                                        <th>Email</th>
+                                        <th>Роль</th>
+                                        <th class="pe-4">Дата регистрации</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users %}
+                                    <tr>
+                                        <td class="ps-4 fw-bold">#{{ user.id }}</td>
+                                        <td class="fw-semibold">
+                                            {{ user.username }}
+                                            {% if user.is_admin %}
+                                            <span class="badge bg-warning text-dark ms-1">⭐ Админ</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ user.email }}</td>
+                                        <td>
+                                            {% if user.is_admin %}
+                                            <span style="color: #667eea; font-weight: 600;">👑 Администратор</span>
+                                            {% else %}
+                                            <span class="text-muted">👤 Пользователь</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="pe-4">{{ user.created_at.strftime('%d.%m.%Y') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<style>
+    .list-group-item {
+        border: none;
+        padding: 15px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .list-group-item:hover {
+        background: #f5f5ff;
+        color: #667eea;
+    }
+    .list-group-item.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        border: none !important;
+        color: white !important;
+    }
+    .table tbody tr:hover {
+        background: #f8f9ff !important;
+        transform: translateX(5px);
+    }
+</style>
+{% endblock %}
